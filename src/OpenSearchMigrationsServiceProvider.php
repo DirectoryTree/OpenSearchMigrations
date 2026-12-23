@@ -62,11 +62,11 @@ class OpenSearchMigrationsServiceProvider extends ServiceProvider
             );
         });
 
-        $this->app->singleton(IndexManager::class, function (Application $app) {
-            return new IndexManager($app->make(OpenSearchManager::class)->default());
-        });
-
-        $this->app->bind(AdapterIndexManagerInterface::class, IndexManager::class);
+        $this->app->when(IndexManagerAdapter::class)
+            ->needs(AdapterIndexManagerInterface::class)
+            ->give(function (Application $app) {
+                return new IndexManager($app->make(OpenSearchManager::class)->default());
+            });
     }
 
     /**
