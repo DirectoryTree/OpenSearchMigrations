@@ -66,7 +66,9 @@ class OpenSearchMigrationsServiceProvider extends ServiceProvider
             return new IndexManager($app->make(OpenSearchManager::class)->default());
         });
 
-        $this->app->bind(AdapterIndexManagerInterface::class, IndexManager::class);
+        $this->app->when(IndexManagerAdapter::class)
+            ->needs(AdapterIndexManagerInterface::class)
+            ->give(IndexManager::class);
     }
 
     /**

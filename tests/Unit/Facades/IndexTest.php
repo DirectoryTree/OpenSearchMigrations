@@ -1,14 +1,29 @@
 <?php
 
+use DirectoryTree\OpenSearchAdapter\Indices\IndexManagerInterface as AdapterIndexManagerInterface;
 use DirectoryTree\OpenSearchAdapter\Indices\Mapping;
 use DirectoryTree\OpenSearchAdapter\Indices\Settings;
 use DirectoryTree\OpenSearchMigrations\Facades\Index;
 use DirectoryTree\OpenSearchMigrations\IndexManagerInterface;
 use DirectoryTree\OpenSearchMigrations\Testing\Fakes\FakeIndexManager;
+use OpenSearch\Client;
+use OpenSearch\Namespaces\IndicesNamespace;
 use PHPUnit\Framework\ExpectationFailedException;
 
 it('resolves the index manager interface', function () {
     expect(Index::getFacadeRoot())->toBeInstanceOf(IndexManagerInterface::class);
+});
+
+it('uses the default client when another package binds the adapter index manager', function () {
+    expect(app()->bound(AdapterIndexManagerInterface::class))->toBeFalse();
+
+    $indices = Mockery::mock(IndicesNamespace::class);
+    $indices->shouldReceive('create')->once();
+
+    app(Client::class)->method('indices')->willReturn($indices);
+    app()->instance(AdapterIndexManagerInterface::class, Mockery::mock(AdapterIndexManagerInterface::class));
+
+    Index::create('posts');
 });
 
 it('fakes the index manager', function () {
