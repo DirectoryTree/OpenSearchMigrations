@@ -51,6 +51,8 @@ jobs:
       - name: Install dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
+          # Allow Laravel 11 compatibility tests to run while still reporting its advisories.
+          composer config --json policy.advisories.ignore '{"laravel/framework":{"constraint":"11.*","on-audit":false}}'
           composer update --prefer-dist --no-interaction
 
       - name: Wait for OpenSearch
